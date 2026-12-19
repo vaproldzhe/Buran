@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Буран</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;400;600&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--l:rgba(255,255,255,.17);--d:rgba(255,255,255,.55);font-family:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='32' viewBox='0 0 36 32'><path d='M12 13 L26 3 L31 3 L29 13Z M12 19 L26 29 L31 29 L29 19Z' fill='black' stroke='white' stroke-width='1.4'/><path d='M2 16 Q8 13 14 13 L33 13 L33 19 L14 19 Q8 19 2 16Z' fill='black' stroke='white' stroke-width='1.4'/></svg>") 2 16,auto}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.gl{background:rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--l);box-shadow:0 0 30px rgba(255,255,255,.04) inset}
+button{font:400 12px 'JetBrains Mono',monospace;color:#fff;background:rgba(0,0,0,.45);border:1px solid var(--l);padding:9px 13px;cursor:inherit;transition:.18s}
+button:hover,button:focus-visible,button:active{border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.35);outline:none}
+button.on{background:#fff;color:#000;box-shadow:0 0 18px rgba(255,255,255,.55)}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#tm{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(270px,48vw);padding:12px 14px;font-size:11px;line-height:1.6;font-weight:300;pointer-events:auto}
+#tm h4{margin:11px 0 3px;font:400 10px 'Unbounded',sans-serif;letter-spacing:.14em;color:var(--d)}#tm h4:first-child{margin-top:0}
+.r{display:flex;justify-content:space-between;gap:8px}.r span{color:var(--d)}.r b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#fb{height:3px;background:var(--l);margin-top:5px}#ff{height:100%;background:#fff;box-shadow:0 0 10px #fff}
+#tm.mini .x2,#tm.mini h4.x2{display:none}#tmb{position:absolute;right:6px;top:6px;padding:2px 8px;font-size:11px}
+#ctl{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px;align-items:flex-end;pointer-events:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#auto{padding:13px 20px;font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em}
+#msg{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;text-align:center;max-width:88vw;text-shadow:0 0 12px #fff;font-weight:300}
+#hint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:10px;color:var(--d)}
+#tp{display:none;position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0 12px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#tp div{display:grid;gap:8px;pointer-events:auto}#tp button{width:54px;height:54px;border-radius:50%;font-size:20px;padding:0;background:rgba(0,0,0,.55)}
+#tp .g2{grid-template-columns:repeat(2,54px)}#tp .g3{grid-template-columns:repeat(2,44px)}#tp .g3 button{width:44px;height:44px;font-size:16px}
+@media(pointer:coarse){#tp{display:flex}#hint{display:none}#msg{bottom:calc(150px + env(safe-area-inset-bottom))}}
+.ov{position:fixed;inset:0;display:none;z-index:5;overflow:auto}
+#menu{display:flex;align-items:center;padding:4vh 6vw;background:linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.35) 60%,transparent)}
+#mp{max-width:540px;width:100%}
+.pj{color:var(--d);font-size:11px;letter-spacing:.12em;margin:0 0 14px;font-weight:300}
+h1{font:200 clamp(52px,11vw,120px)/.9 'Unbounded',sans-serif;margin:0;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,255,255,.6),0 0 90px rgba(255,255,255,.25)}
+.sub{font:200 clamp(14px,2.4vw,20px) 'Unbounded',sans-serif;margin:14px 0 28px;color:#d6d6d6;letter-spacing:.18em}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.lv button{text-align:left;padding:12px;font-size:10.5px;line-height:1.5;color:var(--d);font-weight:300}.lv button b{display:block;font:400 12px 'Unbounded',sans-serif;color:#fff;margin-bottom:5px}
+.lv button.on{background:rgba(255,255,255,.1);color:#fff;border-color:#fff}
+#go{width:100%;padding:16px;font:600 14px 'Unbounded',sans-serif;letter-spacing:.14em;background:#fff;color:#000;box-shadow:0 0 36px rgba(255,255,255,.45)}#go:hover{box-shadow:0 0 56px rgba(255,255,255,.8)}
+#abt{width:100%;margin-top:8px}
+.kh{margin-top:16px;font-size:10.5px;line-height:1.9;color:var(--d);font-weight:300}.kh kbd{color:#fff;border:1px solid var(--l);padding:0 5px;font-family:inherit}
+#end,#about{justify-content:center;align-items:center;background:rgba(0,0,0,.72)}#ep,#ap2{width:min(440px,92vw);padding:30px;text-align:center;margin:auto}
+#ap2{text-align:left;font-size:12.5px;line-height:1.8;font-weight:300}#ap2 h3{font:400 18px 'Unbounded',sans-serif;margin:0 0 14px;letter-spacing:.1em}#ap2 p{margin:0 0 12px;color:#ddd}#ap2 b{font-weight:600;color:#fff}
+#gr{font:200 110px/1 'Unbounded',sans-serif;text-shadow:0 0 40px #fff}#et{font-size:12px;color:var(--d);margin:8px 0 20px}#ep .r{padding:8px 0;border-top:1px solid var(--l);font-size:12.5px}#ep .row{margin-top:20px;flex-wrap:nowrap}#ep button{flex:1;padding:13px}
+@media(max-width:700px){.lv{grid-template-columns:1fr}#tm{font-size:10px;padding:10px}#menu{background:rgba(0,0,0,.6)}}
+@media(max-height:520px){h1{font-size:46px}.sub{margin:8px 0 14px}.kh{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="hud"><div id="tm" class="gl"><button id="tmb">−</button><div id="tmc"></div></div>
+<div id="ctl"><button id="auto" class="gl">AUTO-PILOT</button><div class="row" id="wp"></div><div class="row"><button data-s="p" class="gl">→ прогрейд</button><button data-s="r" class="gl">ретро ←</button><button data-s="t" class="gl">⌖ цель</button></div><div class="row"><button id="zi" class="gl">＋</button><button id="zo" class="gl">－</button><button id="cam" class="gl">орбиты</button><button id="snd" class="gl">звук</button><button id="mn" class="gl">меню</button></div></div>
+<div id="msg"></div><div id="hint">W/S тяга · A/D поворот · Q/E R/F малые двигатели · Shift тонко · G H J ориентация · Пробел время · колесо зум</div>
+<div id="tp"><div class="g2"><button data-k="a">⟲</button><button data-k="d">⟳</button><button data-k="q">◂</button><button data-k="e">▸</button></div><div class="g3"><button data-k="r">▴</button><button data-k="f">▾</button></div><div class="g2"><button data-k="w">▲</button><button data-k="s">▼</button></div></div></div>
+<div id="menu" class="ov"><div id="mp"><p class="pj">ПРОЕКТ 14 / СПАСАТЕЛЬНЫЙ АППАРАТ</p><h1>БУРАН</h1><p class="sub">ОРБИТАЛЬНОЕ СПАСЕНИЕ</p>
+<div class="lv" id="lv"><button data-l="easy"><b>Дрейф</b>КА близко, не вращается, топлива много.</button><button data-l="normal" class="on"><b>Сближение</b>Орбита выше, КА медленно вращается.</button><button data-l="hard"><b>Критично</b>Вращение, мало топлива, спуск или подъём.</button></div>
+<button id="go">НАЧАТЬ МИССИЮ</button><button id="abt" class="gl">Об игре</button>
+<div class="kh">Сблизьтесь с КА, дождитесь открытия отсека на 50 м и подойдите на скорости меньше 6 м/с. Нажмите <kbd>P</kbd>, и автопилот выполнит перелёт Гомана и стыковку сам.</div></div></div>
+<div id="about" class="ov"><div id="ap2" class="gl"><h3>ОБ ИГРЕ</h3><p><b>Буран: орбитальное спасение</b> — симулятор сближения на орбите. Движение считается по законам Кеплера (интегратор RK4), переходы между орбитами идут по эллипсам Гомана.</p><p>Допущения для динамики: увеличенная тяга двигателей, окно старта близко к расчётному, ускорение времени до ×1000.</p><p>Игру разработал <b>Груздев Владислав</b>, студент группы <b>1507</b> Самарского университета.</p><button id="ab-x" style="width:100%">Закрыть</button></div></div>
+<div id="end" class="ov"><div id="ep" class="gl"><div id="gr"></div><div id="et"></div><div id="er"></div><div class="row"><button id="rt">Повторить</button><button id="bm">В меню</button></div></div></div>
+<script>
+const MU=398600.4418,RE=6371,ACC=.02,RACC=.002,AA=.008,TAU=Math.PI*2,hyp=Math.hypot;
+const cv=document.getElementById('cv'),X=cv.getContext('2d'),$=id=>document.getElementById(id);
+let W,H;function rs(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0)}addEventListener('resize',rs);rs();
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m2=a=>((a%TAU)+TAU)%TAU,wrap=a=>{a=m2(a);return a>Math.PI?a-TAU:a};
+const LV={easy:{fuel:2600,tum:0,gen:()=>{const a=rnd(250,400);return[a,a+rnd(150,350)]}},normal:{fuel:1900,tum:.15,gen:()=>{const a=rnd(250,450);return[a,a+rnd(250,700)]}},hard:{fuel:1300,tum:.4,gen:()=>Math.random()<.5?[rnd(250,400),rnd(800,1300)]:[rnd(800,1000),rnd(260,420)]}};
+let S='menu',lv='normal',ship,tgt,ap={on:false,ph:'wait'},warp=1,mt=0,integ=100,bay=0,cap=null,keys={},sas=null,orb=false,zu=1,parts=[],cam={x:0,y:0,s:.05},fuel0=1,cd=0,mute=false,msgT=0,lt=0,hT=0,D={},Z={},busy=false;
+const stars=Array.from({length:260},()=>[Math.random(),Math.random(),Math.random()*1.1+.3,Math.random()*.6+.15]);
+const motes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),vx:rnd(-.004,.004),vy:rnd(-.004,.004),s:rnd(.6,1.8),p:Math.random()*6}));
+function el(s){const r=hyp(s.x,s.y),v2=s.vx*s.vx+s.vy*s.vy,h=s.x*s.vy-s.y*s.vx,rv=s.x*s.vx+s.y*s.vy,ex=((v2-MU/r)*s.x-rv*s.vx)/MU,ey=((v2-MU/r)*s.y-rv*s.vy)/MU,e=hyp(ex,ey),p=h*h/MU;return{r,v:Math.sqrt(v2),h,e,w:Math.atan2(ey,ex),p,rp:p/(1+e),ra:e<1?p/(1-e):Infinity}}
+function mean(s){const e=el(s),nu=m2(Math.atan2(s.y,s.x)-e.w),E=2*Math.atan2(Math.sqrt(1-e.e)*Math.sin(nu/2),Math.sqrt(1+e.e)*Math.cos(nu/2)),a=e.p/(1-e.e*e.e);return{M:m2(E-e.e*Math.sin(E)),n:Math.sqrt(MU/a**3)}}
+const gv=(x,y)=>{const q=hyp(x,y)**3;return[-MU*x/q,-MU*y/q]};
+function rk(s,h,ax,ay){const{x,y,vx:u,vy:v}=s,a1=gv(x,y),u2=u+(a1[0]+ax)*h/2,v2=v+(a1[1]+ay)*h/2,a2=gv(x+u*h/2,y+v*h/2),u3=u+(a2[0]+ax)*h/2,v3=v+(a2[1]+ay)*h/2,a3=gv(x+u2*h/2,y+v2*h/2),u4=u+(a3[0]+ax)*h,v4=v+(a3[1]+ay)*h,a4=gv(x+u3*h,y+v3*h);
+ s.x+=h/6*(u+2*u2+2*u3+u4);s.y+=h/6*(v+2*v2+2*v3+v4);s.vx+=h/6*(a1[0]+2*a2[0]+2*a3[0]+a4[0])+h*ax;s.vy+=h/6*(a1[1]+2*a2[1]+2*a3[1]+a4[1])+h*ay}
+function start(){const L=LV[lv],[a1,a2]=L.gen(),r1=RE+a1,r2=RE+a2,vc=Math.sqrt(MU/r1),v2=Math.sqrt(MU/r2),n1=Math.sqrt(MU/r1**3),n2=Math.sqrt(MU/r2**3),Tt=Math.PI*Math.sqrt(((r1+r2)/2)**3/MU),phi=Math.PI-n2*Tt,off=rnd(.12,.45),th=phi+(n2-n1<0?off:-off);
+ ship={x:r1,y:0,vx:0,vy:vc,ang:Math.PI/2,av:0,fuel:L.fuel,ta:[0,0]};
+ tgt={x:r2*Math.cos(th),y:r2*Math.sin(th),vx:-v2*Math.sin(th),vy:v2*Math.cos(th),ang:rnd(0,TAU),w:L.tum*(Math.random()<.5?-1:1)*rnd(.7,1.3)};
+ fuel0=L.fuel;ap={on:false,ph:'wait'};warp=1;mt=0;integ=100;bay=0;cap=null;parts=[];sas=null;cd=0;D={};Z={};busy=false;S='play';
+ $('menu').style.display='none';$('end').style.display='none';$('hud').style.display='block';smU(ship,1);smU(tgt,1);camU(100);say('Нажмите P: автопилот выполнит перелёт и стыковку. Или управляйте вручную.')}
+function say(t){$('msg').textContent=t;msgT=6}
+function sasD(){return sas==='p'?Math.atan2(ship.vy,ship.vx):sas==='r'?Math.atan2(-ship.vy,-ship.vx):Math.atan2(tgt.y-ship.y,tgt.x-ship.x)}
+function manual(h){let ax=0,ay=0,k=keys;const c=Math.cos(ship.ang),s=Math.sin(ship.ang);
+ if(k.a||k.d){sas=null;ship.av+=((k.a?1:0)-(k.d?1:0))*2.6*h}else if(sas){ship.av+=cl(wrap(sasD()-ship.ang)*4-ship.av*3,-4,4)*h}else ship.av*=Math.exp(-.9*h);
+ ship.av=cl(ship.av,-2.2,2.2);ship.ang+=ship.av*h;let use=0;
+ if(ship.fuel>0){const m=(k.w?1:0)-(k.s?1:0),t=k.shift?.2:1,l=(k.q?1:0)-(k.e?1:0),f=(k.r?1:0)-(k.f?1:0);
+  ax=c*ACC*m*t+RACC*(-s*l+c*f);ay=s*ACC*m*t+RACC*(c*l+s*f);use=(Math.abs(m)*ACC*t+RACC*(Math.abs(l)+Math.abs(f)))*1000*h}
+ ship.fuel=Math.max(0,ship.fuel-use);return[ax,ay]}
+const cw=d=>d<.3?1:d<3?10:d<60?100:1000,lad=t=>t>120?1000:t>40?100:t>10?10:1;
+function auto(h){const a=ap,sx=ship.x,sy=ship.y,r=hyp(sx,sy),v=hyp(ship.vx,ship.vy),vh=[ship.vx/v,ship.vy/v];let dir=null,thr=0,ax=0,ay=0,use=0;
+ if(a.ph==='wait'){const r2=hyp(tgt.x,tgt.y);if(Math.abs(r2-r)<8){a.ph='close';return[0,0]}
+  const Tt=Math.PI*Math.sqrt(((r+r2)/2)**3/MU),n1=Math.sqrt(MU/r**3),n2=Math.sqrt(MU/r2**3),ph=Math.PI-n2*Tt+2.5/r2,dt=Math.atan2(tgt.y,tgt.x)-Math.atan2(sy,sx),rate=n2-n1,
+  t=rate>0?m2(ph-dt)/rate:m2(dt-ph)/-rate,dv=Math.sqrt(MU/r)*(Math.sqrt(2*r2/(r+r2))-1),half=Math.abs(dv)/(2*ACC);
+  a.sg=dv>=0?1:-1;a.et=-MU/(r+r2);a.eta=t+Tt;a.t=t-half;a.r2=r2;a.phi=ph;a.dth=dt;dir=[vh[0]*a.sg,vh[1]*a.sg];
+  if(t<=half&&t>=0){a.ph='b1';say('Импульс Гомана 1: разгон в перигее')}else a.w=lad(t-half)}
+ else if(a.ph==='b1'){const e=v*v/2-MU/r,rem=a.sg*(a.et-e)/v;dir=[vh[0]*a.sg,vh[1]*a.sg];thr=cl(rem/(ACC*h),0,1);a.w=1;
+  if(rem<=0){thr=0;a.ph='coast';say('Перелёт по эллипсу Гомана')}}
+ else if(a.ph==='coast'){const k=mean(ship),hh=sx*ship.vy-sy*ship.vx,dv2=Math.sqrt(MU/a.r2)-hh/a.r2;let M=k.M,tl;
+  if(a.sg>0){if(M>4.7)M-=TAU;tl=(Math.PI-M)/k.n}else{if(M<1)M+=TAU;tl=(TAU-M)/k.n}
+  const half=Math.abs(dv2)/(2*ACC);a.eta=tl;a.t=tl-half;dir=[vh[0]*a.sg,vh[1]*a.sg];a.w=lad(tl-half);
+  if(tl<=half){a.ph='b2';say('Импульс Гомана 2: циркуляризация в апогее')}}
+ else if(a.ph==='b2'){const e=v*v/2-MU/r,rem=a.sg*(-MU/(2*a.r2)-e)/v;dir=[vh[0]*a.sg,vh[1]*a.sg];thr=cl(rem/(ACC*h),0,1);a.w=1;
+  if(rem<=0){thr=0;a.ph='close';say('Сближение: гашение относительной скорости')}}
+ else{const rx=tgt.x-sx,ry=tgt.y-sy,d=hyp(rx,ry),ux=rx/d,uy=ry/d,vd=Math.min(.25,.6*Math.sqrt(.012*d),.0004+.06*d);
+  let cx=(ux*vd-(ship.vx-tgt.vx)),cy=(uy*vd-(ship.vy-tgt.vy));const gs=gv(sx,sy),gt=gv(tgt.x,tgt.y);cx-=gs[0]-gt[0];cy-=gs[1]-gt[1];
+  const m=hyp(cx,cy);if(m>AA){cx*=AA/m;cy*=AA/m}a.w=Math.min(100,cw(d));a.eta=d/Math.max(.001,-(rx*(tgt.vx-ship.vx)+ry*(tgt.vy-ship.vy))/d);
+  if(ship.fuel>0){ax=cx;ay=cy;use=hyp(ax,ay)*1000*h;if(hyp(ax,ay)>1e-6)dir=[ax,ay]}}
+ if(dir){ship.ang+=cl(wrap(Math.atan2(dir[1],dir[0])-ship.ang),-4*h,4*h)}
+ if(thr>0&&ship.fuel>0){ax=dir[0]*ACC*thr;ay=dir[1]*ACC*thr;use=ACC*thr*1000*h}
+ ship.fuel=Math.max(0,ship.fuel-use);if(ship.fuel<=0&&ap.on){ap.on=false;say('Топливо исчерпано')}return[ax,ay]}
+function step(h){let ax=0,ay=0;
+ if(S==='play')[ax,ay]=ap.on?auto(h):manual(h);ship.ta=[ax,ay];
+ rk(ship,h,ax,ay);rk(tgt,h,0,0);tgt.ang+=tgt.w*h;mt+=h;
+ if(S==='cap'){tgt.x=ship.x+cap.ox*(1-cap.p);tgt.y=ship.y+cap.oy*(1-cap.p);tgt.vx=ship.vx;tgt.vy=ship.vy;return}
+ if(hyp(ship.x,ship.y)-RE<80)return fin(false,'«Буран» вошёл в плотные слои атмосферы.');
+ const rx=tgt.x-ship.x,ry=tgt.y-ship.y,d=hyp(rx,ry);cd-=h;
+ const rv=hyp(tgt.vx-ship.vx,tgt.vy-ship.vy);
+ if(d<.02&&cd<=0&&rv<.05){
+  if(bay>.7&&rv<.006){integ-=rv*3000+Math.abs(tgt.w)*6;if(integ<=0)return fin(false,'КА разрушен при захвате.');S='cap';cap={p:0,ox:-rx,oy:-ry,t:0};ap.on=false;snd2()}
+  else if(d<.01){integ-=10+rv*2000;ship.vx=tgt.vx-.6*(ship.vx-tgt.vx)-rx/d*.0006;ship.vy=tgt.vy-.6*(ship.vy-tgt.vy)-ry/d*.0006;cd=3;say('Столкновение! Целостность КА: '+Math.max(0,integ|0)+'%');if(integ<=0)return fin(false,'КА разрушен при столкновении.')}}}
+const GR=[[92,'A+'],[84,'A'],[72,'B'],[60,'C'],[45,'D'],[-1,'F']];
+function fin(win,why){if(S==='end')return;const fs=cl(ship.fuel/(fuel0*.6),0,1),ts=cl(1-mt/12000,0,1),sc=win?100*(.4*fs+.35*integ/100+.25*ts):0,g=GR.find(g=>sc>=g[0]);S='end';$('hud').style.display='none';$('end').style.display='flex';
+ $('gr').textContent=g[1];$('et').textContent=win?'КА доставлен в грузовой отсек':why;
+ $('er').innerHTML=win?`<div class="r"><span>Остаток топлива</span><b>${ship.fuel|0} м/с (${(ship.fuel/fuel0*100)|0}%)</b></div><div class="r"><span>Время миссии</span><b>${fmt(mt)}</b></div><div class="r"><span>Сохранность КА</span><b>${Math.max(0,integ)|0}%</b></div><div class="r"><span>Итог</span><b>${sc.toFixed(1)} / 100</b></div>`:`<div class="r"><span>Время миссии</span><b>${fmt(mt)}</b></div><div class="r"><span>Итог</span><b>0</b></div>`;engA(0)}
+const fmt=t=>{if(!isFinite(t)||t<0)return'—';t|=0;return[t/3600|0,(t/60|0)%60,t%60].map(v=>String(v).padStart(2,0)).join(':')};
+function smU(b,dt){const e=el(b),k=1-Math.exp(-8*dt);if(!b.sm||dt>=1){b.sm={rp:e.rp,ra:e.ra,w:e.w};return}const s=b.sm;s.rp+=(e.rp-s.rp)*k;if(isFinite(e.ra)&&isFinite(s.ra))s.ra+=(e.ra-s.ra)*k;else s.ra=e.ra;if(e.e>.003)s.w+=wrap(e.w-s.w)*k}
+function camU(dt){const d=hyp(tgt.x-ship.x,tgt.y-ship.y),mx=(ship.x+tgt.x)/2,my=(ship.y+tgt.y)/2,e=el(ship),f=el(tgt),R=Math.max(e.r,f.r,isFinite(e.ra)?e.ra:0,isFinite(f.ra)?f.ra:0),s0=Math.min(W,H)*.44/(R*1.1);
+ let ts=orb?s0:Math.max(s0,Math.min(W,H)*.34/Math.max(d*.6,.03));ts*=zu;const k=1-Math.exp(-4*dt);cam.s=cam.f?cam.s*Math.exp(Math.log(ts/cam.s)*k):ts;cam.f=1;
+ const b=Math.max(0,1-(s0/cam.s)**2);cam.x=mx*b;cam.y=my*b}
+const toS=(x,y)=>[W/2+(x-cam.x)*cam.s,H/2-(y-cam.y)*cam.s];
+function update(dt){const d=hyp(tgt.x-ship.x,tgt.y-ship.y);
+ if(S==='play'&&ap.on&&ap.w)warp=ap.w;warp=Math.min(warp,cw(d));
+ const man=S==='play'&&(keys.w||keys.s||keys.q||keys.e||keys.r||keys.f||keys.a||keys.d);if(man)warp=1;
+ const sd=dt*warp,hm=(busy||man||d<50)?.2:1,n=Math.ceil(sd/hm),h=sd/n;for(let i=0;i<n&&(S==='play'||S==='cap');i++)step(h);
+ busy=hyp(ship.ta[0],ship.ta[1])>0||(ap.on&&ap.ph==='close');
+ if(S==='cap'){cap.t+=dt;cap.p=cl(cap.t/1.5,0,1);bay=cap.t>2?Math.max(0,bay-dt*.8):bay;if(cap.t>5)fin(true)}else bay+=cl((d<.05?1:0)-bay,-dt*.8,dt*.8);
+ if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}
+ const q=ship.ta,m=hyp(q[0],q[1]);engA(S==='play'?Math.min(1,m/ACC):0);camU(dt);smU(ship,dt);smU(tgt,dt);if(m>1e-5)emit(q,m);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*2.2}parts=parts.filter(p=>p.l>0);
+ if((hT-=dt)<=0){hT=.07;hud()}}
+function emit(q,m){const px=shipPx(),n=Math.ceil(m/ACC*6)+1,ux=-q[0]/m,uy=q[1]/m,big=m>.004;for(let i=0;i<n&&parts.length<600;i++){const sp=(big?200:80)*(.6+Math.random()*.6);
+ parts.push({x:ux*px*.5,y:uy*px*.5,vx:ux*sp+rnd(-18,18),vy:uy*sp+rnd(-18,18),l:1,b:big?2.8:1.6})}}
+const shipPx=()=>cl(cam.s*.035,22,120);
+function orbit(s,a,dash,w){const e=el(s);if(!(e.p>0)||e.e>=1)return;X.beginPath();X.strokeStyle=`rgba(255,255,255,${a})`;X.lineWidth=w;X.setLineDash(dash);
+ const sg=e.h>=0?1:-1,full=cam.s<1.5,n0=m2(sg*(Math.atan2(s.y,s.x)-e.w)),hf=Math.min(Math.PI,hyp(W,H)/cam.s/e.r+.02);for(let i=0;i<=480;i++){const nu=full?i/480*TAU:n0-hf+2*hf*i/480,rr=e.p/(1+e.e*Math.cos(nu)),an=e.w+(e.h>=0?nu:-nu),p=toS(rr*Math.cos(an),rr*Math.sin(an));i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}X.stroke();X.setLineDash([])}
+function marks(b,dia,dy){const s=b.sm,A=toS(s.rp*Math.cos(s.w),s.rp*Math.sin(s.w)),B=toS(s.ra*Math.cos(s.w+Math.PI),s.ra*Math.sin(s.w+Math.PI));if(!isFinite(s.ra))return;
+ const tx=(k,v,p)=>{const x=Math.round(p[0]),y=Math.round(p[1]);X.beginPath();if(dia){X.moveTo(x,y-4);X.lineTo(x+4,y);X.lineTo(x,y+4);X.lineTo(x-4,y);X.closePath()}else X.arc(x,y,3,0,TAU);X.fill();X.fillText(k+': '+Math.round(v-RE)+' км',x+9,y+dy)};
+ X.font='300 10.5px JetBrains Mono,monospace';X.fillStyle='#fff';X.shadowColor='#fff';X.shadowBlur=6;if(hyp(A[0]-B[0],A[1]-B[1])<60)tx('Ap/Pe',s.rp,A);else{tx('Pe',s.rp,A);tx('Ap',s.ra,B)}X.shadowBlur=0}
+function P(pts,f,s){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();if(f){X.fillStyle=f;X.fill()}if(s)X.stroke()}
+function drawShip(x,y,ang,px,bay){X.save();X.translate(x,y);X.rotate(-ang);X.scale(px,px);X.lineWidth=1.4/px;X.strokeStyle='#fff';X.shadowColor='#fff';X.shadowBlur=10;
+ for(const g of[1,-1])P([[.12,.1*g],[-.3,.5*g],[-.46,.5*g],[-.46,.1*g]],'#0a0a0a',1);
+ X.beginPath();X.moveTo(.5,0);X.bezierCurveTo(.4,.1,.25,.115,.15,.115);X.lineTo(-.45,.115);X.lineTo(-.45,-.115);X.lineTo(.15,-.115);X.bezierCurveTo(.25,-.115,.4,-.1,.5,0);X.fillStyle='#111';X.fill();X.stroke();
+ if(bay>.02){X.fillStyle='rgba(255,255,255,.92)';X.fillRect(-.28,-.075,.48,.15)}
+ const yi=.075*(1-Math.cos(bay*2.3));X.fillStyle='#262626';for(const g of[1,-1]){const a=.075*g,b=yi*g,y0=Math.min(a,b),hh=Math.abs(a-b)||.001;X.fillRect(-.28,y0,.48,hh);X.strokeRect(-.28,y0,.48,hh)}
+ X.fillStyle='#fff';X.fillRect(.3,-.025,.07,.05);for(const y of[-.06,0,.06])X.fillRect(-.5,y-.02,.05,.04);X.restore()}
+function drawTgt(x,y,ang,px,t){X.save();X.translate(x,y);X.rotate(-ang);X.scale(px,px);X.lineWidth=1.2/px;X.strokeStyle='rgba(255,255,255,.85)';X.shadowColor='#fff';X.shadowBlur=8;
+ for(const g of[1,-1]){X.fillStyle='#0a0a0a';X.fillRect(-.12,g>0?.2:-.8,.24,.6);X.strokeRect(-.12,g>0?.2:-.8,.24,.6);X.beginPath();X.moveTo(-.12,g*.5);X.lineTo(.12,g*.5);X.moveTo(0,g*.2);X.lineTo(0,g*.8);X.stroke()}
+ X.fillStyle='#161616';X.fillRect(-.2,-.2,.4,.4);X.strokeRect(-.2,-.2,.4,.4);X.beginPath();X.arc(.3,0,.12,-1.2,1.2);X.moveTo(.2,0);X.lineTo(.3,0);X.stroke();
+ if(Math.sin(t*6)>0){X.fillStyle='#fff';X.beginPath();X.arc(-.1,0,.05,0,TAU);X.fill()}X.restore()}
+function earth(x,y,r,t){if(r>2e5||x+r<-50||x-r>W+50||y+r<-50||y-r>H+50)return;X.save();
+ const g=X.createRadialGradient(x-r*.3,y-r*.3,r*.05,x,y,r);g.addColorStop(0,'#2b2b2b');g.addColorStop(.7,'#090909');g.addColorStop(1,'#000');X.fillStyle=g;X.shadowColor='#fff';X.shadowBlur=Math.min(46,r*.12);X.beginPath();X.arc(x,y,r,0,TAU);X.fill();
+ X.shadowBlur=0;X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=1.2;X.stroke();
+ if(r>24){X.clip();X.strokeStyle='rgba(255,255,255,.13)';X.lineWidth=1;for(let i=0;i<7;i++){X.beginPath();X.ellipse(x,y,Math.abs(r*Math.cos(t*.05+i*Math.PI/7)),r,0,0,TAU);X.stroke()}
+  for(const l of[-.8,-.45,0,.45,.8]){const q=r*Math.sqrt(1-l*l);X.beginPath();X.ellipse(x,y+r*l,q,q*.14,0,0,TAU);X.stroke()}}X.restore()}
+function bg(t){X.fillStyle='#000';X.fillRect(0,0,W,H);for(const s of stars){X.fillStyle=`rgba(255,255,255,${s[3]*(.75+.25*Math.sin(t*1.3+s[0]*90))})`;X.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+ X.globalCompositeOperation='lighter';for(const m of motes){m.x=(m.x+m.vx*.016+1)%1;m.y=(m.y+m.vy*.016+1)%1;X.fillStyle=`rgba(255,255,255,${.12+.1*Math.sin(t+m.p)})`;X.beginPath();X.arc(m.x*W,m.y*H,m.s,0,TAU);X.fill()}X.globalCompositeOperation='source-over'}
+function scene(t){bg(t);earth(...toS(0,0),RE*cam.s,t);const lo=cam.s<1.5,pr=ship.ta,pm=hyp(pr[0],pr[1]);
+ {X.shadowColor='#fff';X.shadowBlur=7;orbit(tgt,.45,[14,9],1.1);orbit(ship,.9,[],1.2);{const es=el(ship),r2=hyp(tgt.x,tgt.y);if(S==='play'&&(!ap.on||ap.ph==='wait')&&es.e<.02&&Math.abs(r2-es.r)>8){const vt=Math.sqrt(MU*(2/es.r-2/(es.r+r2)))/es.v;orbit({x:ship.x,y:ship.y,vx:ship.vx*vt,vy:ship.vy*vt},.4,[2,7],1)}}
+  if(pm>1e-5)orbit({x:ship.x,y:ship.y,vx:ship.vx+pr[0]*20,vy:ship.vy+pr[1]*20},1,[3,5],1.4);X.shadowBlur=0;if(lo){marks(tgt,1,17);marks(ship,0,-9)}}
+ const a=toS(ship.x,ship.y),b=toS(tgt.x,tgt.y),d=hyp(tgt.x-ship.x,tgt.y-ship.y),px=shipPx();
+ if(d<400&&S==='play'){X.setLineDash([2,6]);X.strokeStyle='rgba(255,255,255,.4)';X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke();X.setLineDash([])}
+ X.globalCompositeOperation='lighter';for(const p of parts){X.fillStyle=`rgba(255,255,255,${p.l*.7})`;X.shadowColor='#fff';X.shadowBlur=8;X.beginPath();X.arc(a[0]+p.x,a[1]+p.y,.8+p.l*p.b,0,TAU);X.fill()}X.shadowBlur=0;X.globalCompositeOperation='source-over';
+ drawTgt(b[0],b[1],tgt.ang,px*.55,t);drawShip(a[0],a[1],ship.ang,px,bay);
+ X.font='300 10.5px JetBrains Mono,monospace';X.fillStyle='#fff';X.fillText('БУРАН',Math.round(a[0]+px*.6),Math.round(a[1]-px*.5));X.fillStyle='rgba(255,255,255,.65)';X.fillText('КА',Math.round(b[0]+px*.5),Math.round(b[1]+px*.6))}
+function menuBG(t){bg(t);const m=W<760,cx=m?W*.62:W*.7,cy=H*(m?.34:.5),R=Math.min(W,H)*(m?.2:.22);earth(cx,cy,R,t);
+ [[1.6,.12,0,.5],[2.25,.08,.4,.35]].forEach(([k,sp,ph,ty],i)=>{X.strokeStyle='rgba(255,255,255,.3)';X.shadowColor='#fff';X.shadowBlur=6;X.lineWidth=1;X.setLineDash(i?[12,8]:[]);X.beginPath();X.ellipse(cx,cy,R*k,R*k*.38,-.4,0,TAU);X.stroke();X.setLineDash([]);X.shadowBlur=0;
+  const c4=Math.cos(-.4),s4=Math.sin(-.4),P2=u=>{const ex=R*k*Math.cos(u),ey=R*k*.38*Math.sin(u);return[cx+ex*c4-ey*s4,cy+ex*s4+ey*c4]},u=t*sp+ph*9,p=P2(u),q=P2(u+.02),sa=Math.atan2(q[1]-p[1],q[0]-p[0]);
+  if(i)drawTgt(p[0],p[1],t*.6,R*.2,t);else drawShip(p[0],p[1],-sa,R*.42,.5+.5*Math.sin(t*.7))})}
+const cache={};
+const ROWS=[['Статус',[['mode','Режим',1],['t','Время'],['wp','Время ×']]],['Буран',[['sa','Ap'],['sp','Pe'],['sv','Скорость'],['sd','Δv потрачено']]],['КА',[['ta','Ap'],['tp','Pe'],['tv','Скорость'],['tw','Вращение'],['ti','Целостность']]],['Сближение',[['d','Дистанция',1],['cs','Скорость сближения',1],['rl','Отн. скорость'],['eta','ETA',1],['ph','Фаз. угол / нужный']]],['Топливо',[['fu','Δv остаток',1]]]];
+$('tmc').innerHTML=ROWS.map(([h,rs],i)=>`<h4 class="${i&&i<3?'x2':''}">${h}</h4>`+rs.map(([id,l,m])=>`<div class="r ${m?'':'x2'}"><span>${l}</span><b id="v_${id}"></b></div>`).join('')).join('')+'<div id="fb"><div id="ff"></div></div>';
+ROWS.forEach(r=>r[1].forEach(([id])=>cache[id]=$('v_'+id)));
+const T=(id,v)=>{const n=cache[id];if(n.textContent!==v)n.textContent=v};
+const SM=(k,v,a=.25)=>{D[k]=D[k]==null?v:D[k]+(v-D[k])*a;return D[k]},DZ=(k,v)=>{if(Z[k]==null||Math.abs(v-Z[k])>=1.5)Z[k]=v;return Z[k]};
+function hud(){if(!ship||S==='menu')return;const e=el(ship),f=el(tgt),rx=tgt.x-ship.x,ry=tgt.y-ship.y,d=hyp(rx,ry),vx=tgt.vx-ship.vx,vy=tgt.vy-ship.vy,cs=SM('cs',-(rx*vx+ry*vy)/d*1000),rel=SM('rl',hyp(vx,vy)*1000),a=ap;
+ const AL=(k,v)=>isFinite(v)?Math.round(DZ(k,SM(k,v-RE)))+' км':'∞',st=!a.on?'Ручное':a.ph==='wait'?'Ожидание окна T−'+fmt(a.t):a.ph==='b1'?'Импульс Гомана 1/2':a.ph==='coast'?'Перелёт по Гоману':a.ph==='b2'?'Импульс Гомана 2/2':d<.05?'Захват КА':'Сближение';
+ let eta=cs>.05?d/cs*1000:null;if(a.on)eta=a.ph==='close'?a.eta:a.eta;
+ const rr=hyp(tgt.x,tgt.y),Tt=Math.PI*Math.sqrt(((e.r+rr)/2)**3/MU),need=m2(Math.PI-Math.sqrt(MU/rr**3)*Tt),ph=m2(Math.atan2(tgt.y,tgt.x)-Math.atan2(ship.y,ship.x));
+ T('mode',st);T('t',fmt(mt));T('wp','×'+warp);T('sa',AL('sa',e.ra));T('sp',AL('sp',e.rp));T('sv',SM('sv',e.v).toFixed(2)+' км/с');T('sd',(fuel0-ship.fuel|0)+' м/с');
+ T('ta',AL('ta',f.ra));T('tp',AL('tp',f.rp));T('tv',SM('tv',f.v).toFixed(2)+' км/с');T('tw',(tgt.w*57.3).toFixed(0)+'°/с');T('ti',Math.max(0,integ|0)+'%');
+ T('d',d<1?(d*1000).toFixed(0)+' м':d.toFixed(1)+' км');T('cs',cs.toFixed(1)+' м/с');T('rl',rel.toFixed(1)+' м/с');T('eta',eta!=null&&eta>=0?fmt(eta):'—');T('ph',(ph*57.3|0)+'° / '+(need*57.3|0)+'°');T('fu',(ship.fuel|0)+' м/с');
+ $('ff').style.width=ship.fuel/fuel0*100+'%';$('auto').classList.toggle('on',a.on);$('auto').textContent=a.on?'AUTO · ВКЛ':'AUTO-PILOT';
+ [...$('wp').children].forEach(b=>b.classList.toggle('on',+b.dataset.w===warp));document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',sas===b.dataset.s))}
+let AC,eg,ef,nb;function aud(){if(AC||mute)return;try{AC=new(window.AudioContext||webkitAudioContext)();nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=nb;s.loop=true;ef=AC.createBiquadFilter();ef.frequency.value=200;eg=AC.createGain();eg.gain.value=0;const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=46;s.connect(ef);o.connect(ef);ef.connect(eg);eg.connect(AC.destination);s.start();o.start()}catch(e){}}
+function engA(l){if(!AC)return;eg.gain.setTargetAtTime(mute?0:l*.28,AC.currentTime,.06);ef.frequency.setTargetAtTime(160+l*420,AC.currentTime,.1)}
+function snd2(){say('КА захвачен. Створки закрываются, герметизация отсека…');if(!AC||mute)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.frequency.setValueAtTime(2400,t+1.5);f.frequency.exponentialRampToValueAtTime(300,t+4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+1.7);g.gain.linearRampToValueAtTime(0,t+4);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t+1.5,0,2.6);
+ [4.2,4.5].forEach(d=>{const o=AC.createOscillator(),q=AC.createGain();o.frequency.value=880;q.gain.setValueAtTime(.12,t+d);q.gain.exponentialRampToValueAtTime(.001,t+d+.2);o.connect(q);q.connect(AC.destination);o.start(t+d);o.stop(t+d+.25)});
+ const o=AC.createOscillator(),q=AC.createGain();o.frequency.value=80;q.gain.setValueAtTime(.4,t+1.4);q.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(q);q.connect(AC.destination);o.start(t+1.4);o.stop(t+1.9)}
+function tAuto(){if(S!=='play')return;aud();ap.on=!ap.on;if(ap.on){sas=null;ap.ph=hyp(tgt.x-ship.x,tgt.y-ship.y)<100?'close':'wait';say('Автопилот: расчёт окна старта и перелёта Гомана')}else say('Ручное управление')}
+[1,10,100,1000].forEach(w=>{const b=document.createElement('button');b.className='gl';b.textContent='×'+w;b.dataset.w=w;b.onclick=()=>{warp=w};$('wp').append(b)});
+$('auto').onclick=tAuto;$('cam').onclick=()=>{orb=!orb;$('cam').classList.toggle('on',orb)};$('snd').onclick=()=>{mute=!mute;aud();$('snd').classList.toggle('on',mute)};
+$('zi').onclick=()=>zu=cl(zu*1.5,.2,60);$('zo').onclick=()=>zu=cl(zu/1.5,.2,60);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sas=sas===b.dataset.s?null:b.dataset.s;ap.on=false});
+$('tmb').onclick=()=>{const m=$('tm').classList.toggle('mini');$('tmb').textContent=m?'＋':'−'};if(innerWidth<760||innerHeight<520)$('tm').classList.add('mini'),$('tmb').textContent='＋';
+function toMenu(){S='menu';$('hud').style.display='none';$('end').style.display='none';$('menu').style.display='flex';engA(0)}
+$('mn').onclick=toMenu;$('bm').onclick=toMenu;$('rt').onclick=()=>{aud();start()};$('go').onclick=()=>{aud();start()};
+$('abt').onclick=()=>$('about').style.display='flex';$('ab-x').onclick=()=>$('about').style.display='none';
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.l;[...$('lv').children].forEach(c=>c.classList.toggle('on',c===b))};
+const KM={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',ShiftLeft:'shift',ShiftRight:'shift'};
+const kn=e=>KM[e.code]||(/^Key/.test(e.code)?e.code.slice(3).toLowerCase():e.code.replace('Digit',''));
+function kd(k){if($('about').style.display==='flex'){if(k==='Escape')$('ab-x').click();return}if(S==='menu'){if(k==='Enter'){aud();start()}return}if(S!=='play'&&S!=='cap')return;keys[k]=true;
+ if(k.length===1&&'wsadqerf'.includes(k)&&ap.on&&S==='play'){ap.on=false;say('Ручное управление')}
+ if(k==='p')tAuto();else if(k==='Space'){const w=[1,10,100,1000];warp=w[(w.indexOf(warp)+1)%4]}else if('1234'.includes(k)&&k.length===1)warp=[1,10,100,1000][+k-1];
+ else if(k==='g'||k==='h'||k==='j'){sas=k==='g'?'p':k==='h'?'r':'t';ap.on=false}else if(k==='c')$('cam').click();else if(k==='m')$('snd').click();else if(k==='Escape')toMenu()}
+addEventListener('keydown',e=>{const k=kn(e);if(KM[e.code]||k==='Space')e.preventDefault();keys.shift=e.shiftKey;kd(k)});
+addEventListener('keyup',e=>{delete keys[kn(e)];keys.shift=e.shiftKey});addEventListener('blur',()=>keys={});
+document.querySelectorAll('#tp [data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();aud();kd(k);b.classList.add('on')},off=()=>{delete keys[k];b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off))});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('wheel',e=>{zu=cl(zu*Math.exp(-e.deltaY*.0012),.2,60)},{passive:true});
+let pd=0;cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=hyp(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)zu=cl(zu*d/pd,.2,60);pd=d}},{passive:true});cv.addEventListener('touchend',()=>pd=0);
+function frame(ts){const dt=Math.min(.05,(ts-lt)/1000||0);lt=ts;if(S==='menu')menuBG(ts/1000);else{if(S!=='end')update(dt);scene(ts/1000)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
